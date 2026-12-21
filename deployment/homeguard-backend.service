@@ -1,0 +1,22 @@
+[Unit]
+Description=HomeGuard API
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+User=homeguard
+Group=homeguard
+WorkingDirectory=/opt/homeguard
+EnvironmentFile=/etc/homeguard/homeguard.env
+ExecStart=/usr/bin/java -Xmx384m -jar /opt/homeguard/homeguard.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

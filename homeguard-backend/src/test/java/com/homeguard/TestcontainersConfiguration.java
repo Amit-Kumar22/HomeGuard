@@ -12,7 +12,7 @@ public class TestcontainersConfiguration {
 	@Bean
 	@ServiceConnection
 	MySQLContainer mysqlContainer() {
-		return new MySQLContainer(DockerImageName.parse("mysql:8.4"))
+		return new MySQLContainer(DockerImageName.parse("mysql:" + System.getProperty("mysql.version", "8.4")))
 			.withUrlParam("connectionTimeZone", "UTC")
 			.withUrlParam("forceConnectionTimeZoneToSession", "true");
 	}

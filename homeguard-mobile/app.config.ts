@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 
 import type { ExpoConfig } from 'expo/config';
 
+import { version } from './package.json';
+
 const apiUrl = process.env.API_URL;
 if (!apiUrl) {
   throw new Error('Set API_URL, for example in .env.local (see .env.example)');
@@ -16,7 +18,7 @@ if (allowsHttp && process.env.EAS_BUILD_PROFILE === 'production') {
 const config: ExpoConfig = {
   name: 'HomeGuard',
   slug: 'homeguard',
-  version: '1.0.0',
+  version,
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -51,7 +53,7 @@ const config: ExpoConfig = {
     'expo-sqlite',
     'expo-localization',
     '@react-native-community/datetimepicker',
-    ['expo-notifications', { color: '#0F766E', defaultChannel: 'family-alerts' }],
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F766E', defaultChannel: 'family-alerts' }],
     ['expo-build-properties', { android: { usesCleartextTraffic: allowsHttp } }],
   ],
   extra: { apiUrl },
