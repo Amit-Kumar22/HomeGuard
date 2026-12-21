@@ -1,6 +1,6 @@
 # VPS deployment
 
-> Written for Ubuntu 24.04 with Nginx, MySQL 8 and Java 21 already installed, next to other sites. Every step touches only HomeGuard's own files. Not yet carried out.
+> Written for Ubuntu 24.04 with Nginx, MySQL 8 and Java 21 already installed, next to other sites. Every step touches only HomeGuard's own files. First carried out on 21 December 2026.
 
 HomeGuard uses port 8095 on localhost, the system user `homeguard`, the database `homeguard`, and `/opt/homeguard`, `/etc/homeguard`, `/var/backups/homeguard`. `HOST` below is the public hostname. Run everything as root.
 
@@ -13,7 +13,7 @@ useradd --system --home /opt/homeguard --shell /usr/sbin/nologin homeguard
 install -d -o root -g homeguard -m 750 /opt/homeguard /etc/homeguard
 ```
 
-2. Database. Choose a random password.
+2. Database. Choose a random password with upper and lower case letters, digits and a symbol; the server's MySQL policy rejects weaker ones.
 
 ```sql
 CREATE DATABASE homeguard CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
