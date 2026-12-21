@@ -10,7 +10,8 @@ import { findActivity } from './features/activities/store';
 import { syncActivities } from './features/activities/sync';
 import { navigationRef, RootNavigator } from './navigation/RootNavigator';
 import { prepareNotifications, removeOldChannels, syncAlarms } from './notifications/alarms';
-import { registerDevice } from './notifications/device';
+import { registerDevice, watchPushToken } from './notifications/device';
+import { askForNotifications } from './notifications/permission';
 import { handleAction, registerBackgroundTask } from './notifications/responses';
 import { queryClient } from './state/queryClient';
 import { useSession } from './state/session';
@@ -63,9 +64,13 @@ function useReminders() {
   useEffect(() => {
     if (status !== 'signedIn' || householdId === null) return;
     const sync = () => void syncActivities(householdId).then(openWaiting, () => undefined);
-    // Before the first sync, so the server knows which phone started a timer.
-    void registerDevice().catch(() => undefined).then(sync);
-    const token = Notifications.addPushTokenListener(() => void registerDevice().catch(() => undefined));
+    // Asked right away, because a reminder set without permission stays silent.
+    void askForNotifications()
+      // Before the first sync, so the server knows which phone started a timer.
+      .then(registerDevice)
+      .catch(() => undefined)
+      .then(sync);
+    const token = watchPushToken();
     const network = NetInfo.addEventListener((state) => state.isConnected && sync());
     const appState = AppState.addEventListener('change', (state) => {
       focusManager.setFocused(state === 'active');

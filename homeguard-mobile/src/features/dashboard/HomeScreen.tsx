@@ -63,7 +63,10 @@ export function HomeScreen() {
   };
   const mine = open.filter((a) => a.startedBy.id === user?.id);
   const family = open.filter((a) => a.startedBy.id !== user?.id);
-  const unhealthy = health.data?.some((item) => !item.ok);
+  const problems = health.data?.filter((item) => !item.ok) ?? [];
+  const warning = problems.some((item) => item.stopsReminders)
+    ? 'Reminders may not ring on this phone. Tap to fix.'
+    : 'Family alerts may arrive late on this phone. Tap to fix.';
   return (
     <Screen top refreshing={pulling} onRefresh={() => void refresh()}>
       <Row>
@@ -76,11 +79,11 @@ export function HomeScreen() {
           </Txt>
         </Fill>
       </Row>
-      {unhealthy && (
-        <Card tone="warningSoft" label="Reminders may not ring, open checks" onPress={() => navigation.navigate('HealthCheck')}>
+      {problems.length > 0 && (
+        <Card tone="warningSoft" label={warning} onPress={() => navigation.navigate('HealthCheck')}>
           <Row>
             <Icon name="alert-circle" color="warning" />
-            <Fill><Txt variant="label" color="warning">Reminders may not ring on this phone. Tap to fix.</Txt></Fill>
+            <Fill><Txt variant="label" color="warning">{warning}</Txt></Fill>
           </Row>
         </Card>
       )}

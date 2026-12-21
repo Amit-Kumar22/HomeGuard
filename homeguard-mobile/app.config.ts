@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   android: {
     // Permanent: changing it makes a different app that cannot update the installed one.
     package: 'com.amitkumar.homeguard',
-    versionCode: 2,
+    versionCode: 3,
     allowBackup: false,
     googleServicesFile,
     adaptiveIcon: {
@@ -40,6 +40,7 @@ const config: ExpoConfig = {
       'android.permission.USE_EXACT_ALARM',
       'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.VIBRATE',
+      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     ],
     // Added by libraries, but HomeGuard uses none of them.
     blockedPermissions: [

@@ -39,6 +39,7 @@ Google plans to extend developer verification to all apps on certified Android p
 
 Mark a line only after trying it on a real phone. Start a 1-minute reminder each time.
 
+- [ ] A new install asks for notification permission before the first reminder, and that reminder rings
 - [ ] Rings with the app open
 - [ ] Rings with the app in the background and the screen locked
 - [ ] Rings after swiping the app away

@@ -5,6 +5,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import * as Notifications from 'expo-notifications';
 import { Linking } from 'react-native';
 
+import { askForNotifications } from './permission';
 import { VOICES } from './voices';
 
 export interface HealthItem {
@@ -12,12 +13,24 @@ export interface HealthItem {
   ok: boolean;
   title: string;
   problem: string;
+  /** False when only family alerts are at risk, not this phone's own reminders. */
+  stopsReminders: boolean;
   fix: () => Promise<unknown>;
 }
 
-async function askForNotifications(): Promise<void> {
-  const result = await Notifications.requestPermissionsAsync();
-  if (!result.granted) await Linking.openSettings();
+async function allowNotifications(): Promise<void> {
+  if (!(await askForNotifications())) await Linking.openSettings();
+}
+
+async function allowBackground(): Promise<void> {
+  try {
+    // Android's own yes or no question.
+    await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, {
+      data: `package:${Application.applicationId}`,
+    });
+  } catch {
+    await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+  }
 }
 
 /** Everything Android lets us check that could keep a reminder from ringing. */
@@ -34,13 +47,15 @@ async function checkHealth(): Promise<HealthItem[]> {
   return [
     {
       key: 'permission',
+      stopsReminders: true,
       ok: permission.granted,
       title: 'Notifications allowed',
       problem: 'Without this, no reminder can appear.',
-      fix: askForNotifications,
+      fix: allowNotifications,
     },
     {
       key: 'exact',
+      stopsReminders: true,
       ok: exact.granted,
       title: 'Exact alarms allowed',
       problem: 'Reminders may arrive late.',
@@ -48,6 +63,7 @@ async function checkHealth(): Promise<HealthItem[]> {
     },
     {
       key: 'channels',
+      stopsReminders: true,
       ok: channelsOn,
       title: 'Reminder sound is on',
       problem: 'A reminder category is silenced or turned off.',
@@ -58,11 +74,11 @@ async function checkHealth(): Promise<HealthItem[]> {
     },
     {
       key: 'battery',
+      stopsReminders: false,
       ok: !optimized,
       title: 'Battery saving is off for HomeGuard',
-      problem: 'Your phone may delay family alerts. Find HomeGuard in the list and choose "Don\'t optimise".',
-      fix: () =>
-        IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+      problem: 'Your phone may delay family alerts. Tap Fix, then Allow.',
+      fix: allowBackground,
     },
   ];
 }

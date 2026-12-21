@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Button, Chips, ErrorNote, Field, Loading, SafetyNote, Screen, Section } from '../../components/ui';
 import type { RootParams } from '../../navigation/types';
+import { askForNotifications } from '../../notifications/permission';
 import { useSession } from '../../state/session';
 import { startActivity } from './actions';
 import { useTemplates } from './hooks';
@@ -42,8 +43,10 @@ function StartForm({ householdId, templates, initial }: { householdId: number; t
   const start = useMutation({
     // Works without network, so it must not wait for a connection.
     networkMode: 'always',
-    mutationFn: () =>
-      startActivity({ householdId, templateId: template?.id ?? null, title: finalTitle, intervalMin, priority }),
+    mutationFn: async () => {
+      await askForNotifications();
+      return startActivity({ householdId, templateId: template?.id ?? null, title: finalTitle, intervalMin, priority });
+    },
     onSuccess: () => navigation.goBack(),
   });
   const choose = (id: number) => {
