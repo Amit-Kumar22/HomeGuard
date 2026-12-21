@@ -12,8 +12,8 @@ A private Android app that helps a family remember home-safety tasks.
 
 - [x] Phase 1: architecture
 - [x] Phase 2: backend foundation
-- [ ] Phase 3: authentication
-- [ ] Phase 4: family management
+- [x] Phase 3: authentication
+- [x] Phase 4: family management
 - [ ] Phase 5: activity engine
 - [ ] Phase 6: mobile foundation
 - [ ] Phase 7: notification engine

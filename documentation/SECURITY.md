@@ -11,3 +11,10 @@
 - Rate limits run in both Nginx and the app for auth and invitations.
 - Secrets live in a root-owned environment file on the VPS. Git holds only `.env.example`; the APK holds no secrets.
 - MySQL and Spring Boot listen on localhost only. The app runs as its own non-root user.
+
+## Implementation notes
+
+- A refresh token may be retried for 60 seconds after rotation, because a phone can lose the reply. Later reuse ends that session.
+- Password reset codes have 6 digits, last 15 minutes, allow 5 guesses and are stored with BCrypt. A reset signs out every device.
+- App rate limits are in memory, so they restart with the server and assume a single instance.
+- The proxy must overwrite `X-Forwarded-For`, otherwise clients could fake their address to avoid rate limits.

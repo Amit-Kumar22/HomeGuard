@@ -19,7 +19,8 @@ Common errors: 400 validation, 401 token, 403 role, 404 not found, 409 state con
 - **Households**
   - `POST /households`: name → household, caller becomes OWNER
   - `GET /households`, `GET /households/{id}`, `GET /households/{id}/members`: any member
-  - `POST /households/{id}/invite`: role, expiresInHours (default 48) → code, shown once; OWNER or ADMIN
+  - `POST /households/{id}/invite`: role, expiresInHours (default 48), maxUses (default 1) → code, shown once; OWNER or ADMIN (only an OWNER can invite an ADMIN)
+  - `GET /households/{id}/invitations`, `DELETE /households/{id}/invitations/{invitationId}` (added): list usable codes, revoke one; OWNER or ADMIN
   - `POST /households/join`: code → household
   - `DELETE /households/{id}/members/{userId}`: OWNER removes anyone else; ADMIN removes MEMBER only
   - `PUT /households/{id}/members/{userId}/role` (added): OWNER only

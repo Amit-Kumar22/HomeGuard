@@ -1,0 +1,41 @@
+package com.homeguard.household;
+
+import org.springframework.stereotype.Component;
+
+import com.homeguard.common.error.ApiException;
+
+/**
+ * The single place that decides whether a user may touch a household's data. Outsiders get 404, so
+ * they cannot learn which household ids exist.
+ */
+@Component
+public class HouseholdAccess {
+
+	private final HouseholdMemberRepository members;
+
+	HouseholdAccess(HouseholdMemberRepository members) {
+		this.members = members;
+	}
+
+	public HouseholdMember requireMember(Long householdId, Long userId) {
+		return members.findByHouseholdIdAndUserId(householdId, userId)
+			.orElseThrow(() -> ApiException.notFound("Household"));
+	}
+
+	public HouseholdMember requireAdmin(Long householdId, Long userId) {
+		HouseholdMember member = requireMember(householdId, userId);
+		if (!member.getRole().canAdminister()) {
+			throw ApiException.forbidden("Only an owner or admin can do this");
+		}
+		return member;
+	}
+
+	public HouseholdMember requireOwner(Long householdId, Long userId) {
+		HouseholdMember member = requireMember(householdId, userId);
+		if (member.getRole() != HouseholdRole.OWNER) {
+			throw ApiException.forbidden("Only an owner can do this");
+		}
+		return member;
+	}
+
+}

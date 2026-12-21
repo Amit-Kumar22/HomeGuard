@@ -28,6 +28,8 @@ server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8085}
   shutdown: graceful
+  # Trust X-Forwarded-* only from a local proxy, so rate limits see real client addresses.
+  forward-headers-strategy: native
   error:
     include-message: never
     include-stacktrace: never
@@ -57,6 +59,11 @@ homeguard:
     issuer: homeguard
     access-token-ttl: 15m
     refresh-token-ttl: 30d
+  registration:
+    # Lets the very first account register. Ignored once any account exists.
+    setup-code: ${SETUP_CODE:}
+  mail:
+    from: ${SMTP_USERNAME:}
 
 logging:
   pattern:
