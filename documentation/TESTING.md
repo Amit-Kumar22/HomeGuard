@@ -4,7 +4,9 @@
 cd homeguard-backend && ./mvnw test
 ```
 
-Docker must be running: integration tests start their own MySQL 8.4 container.
+Docker must be running: integration tests start their own MySQL 8.4 container. To test another version, such as the server's: `./mvnw test -DargLine="-Dmysql.version=8.0.46"`. All 56 tests passed on both on 21 December 2026.
+
+Also run by hand that day: the packaged JAR over HTTP with the real Firebase project. Registration, invitation, reminder, escalation and completion worked. Firebase accepted the server key and rejected the made-up phone token, as expected. Delivery to a real phone is not tested yet.
 
 Covered today: migrations and seed data, database constraints, UTC sessions, error format, token validation (missing, expired, wrong issuer), API docs off by default.
 
