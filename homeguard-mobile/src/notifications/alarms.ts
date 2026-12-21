@@ -2,36 +2,44 @@ import * as Notifications from 'expo-notifications';
 
 import { allActivities } from '../features/activities/store';
 import { diffReminders, planReminders, type PlannedReminder } from './planner';
+import { VOICES } from './voices';
 
-export const CHANNELS = {
-  urgent: 'urgent-reminders',
-  normal: 'reminders',
-  family: 'family-alerts',
-} as const;
+const FAMILY_CHANNEL = 'family-alerts';
+/** Used by version 1.0.0, which played one short tone. */
+const OLD_CHANNELS = ['urgent-reminders', 'reminders'];
 
 export const REMINDER_CATEGORY = 'activity-reminder';
 export const DONE_ACTION = 'done';
 export const SNOOZE_ACTION = 'snooze';
 export const NOTIFICATION_SNOOZE_MIN = 5;
 
+/** As long as the voice: 0.7 seconds on, 1.3 off, for one minute. */
+const MINUTE_VIBRATION = [0, ...Array.from({ length: 30 }, () => [700, 1300]).flat()];
+
 /** Android remembers channels, so repeating this is harmless. */
 export async function prepareNotifications(): Promise<void> {
   const loud = {
     importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 600, 300, 600, 300, 600],
     enableVibrate: true,
-    sound: 'default',
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
   };
   await Promise.all([
-    Notifications.setNotificationChannelAsync(CHANNELS.urgent, {
+    ...Object.values(VOICES).map(({ channelId, name, sound }) =>
+      Notifications.setNotificationChannelAsync(channelId, {
+        ...loud,
+        name,
+        sound,
+        vibrationPattern: MINUTE_VIBRATION,
+        // Follows the alarm volume, so it also rings when the phone is set to vibrate.
+        audioAttributes: { usage: Notifications.AndroidAudioUsage.ALARM },
+      }),
+    ),
+    Notifications.setNotificationChannelAsync(FAMILY_CHANNEL, {
       ...loud,
-      name: 'Gas and heating reminders',
-      // Follows the phone's alarm volume instead of its notification volume.
-      audioAttributes: { usage: Notifications.AndroidAudioUsage.ALARM },
+      name: 'Family alerts',
+      sound: 'default',
+      vibrationPattern: [0, 600, 300, 600, 300, 600],
     }),
-    Notifications.setNotificationChannelAsync(CHANNELS.normal, { ...loud, name: 'Other reminders' }),
-    Notifications.setNotificationChannelAsync(CHANNELS.family, { ...loud, name: 'Family alerts' }),
     Notifications.setNotificationCategoryAsync(REMINDER_CATEGORY, [
       { identifier: DONE_ACTION, buttonTitle: 'Done', options: { opensAppToForeground: false } },
       {
@@ -41,6 +49,11 @@ export async function prepareNotifications(): Promise<void> {
       },
     ]),
   ]);
+}
+
+/** Run after syncAlarms, so that no alarm still points to a removed channel. */
+export async function removeOldChannels(): Promise<void> {
+  await Promise.all(OLD_CHANNELS.map((id) => Notifications.deleteNotificationChannelAsync(id)));
 }
 
 let queue: Promise<void> = Promise.resolve();
@@ -57,7 +70,11 @@ async function applyPlan(): Promise<void> {
   const plan = planReminders(allActivities(), Date.now());
   const changes = diffReminders(
     plan,
-    scheduled.map((n) => ({ id: n.identifier, at: Number(n.content.data?.at) || null })),
+    scheduled.map((n) => ({
+      id: n.identifier,
+      at: Number(n.content.data?.at) || null,
+      channelId: n.content.data?.channelId,
+    })),
   );
   // Cancel first: a stale reminder is worse than a new one that arrives a moment later.
   await Promise.all(changes.cancel.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
@@ -75,12 +92,12 @@ async function schedule(reminder: PlannedReminder): Promise<void> {
       sound: 'default',
       priority: Notifications.AndroidNotificationPriority.MAX,
       categoryIdentifier: REMINDER_CATEGORY,
-      data: { clientId: reminder.clientId, version: reminder.version, at: reminder.at },
+      data: { clientId: reminder.clientId, version: reminder.version, at: reminder.at, channelId: reminder.channelId },
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: reminder.at,
-      channelId: reminder.highPriority ? CHANNELS.urgent : CHANNELS.normal,
+      channelId: reminder.channelId,
       delivery: 'alarmClock',
     },
   });

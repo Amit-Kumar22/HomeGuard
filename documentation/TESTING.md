@@ -24,4 +24,4 @@ Mobile:
 cd homeguard-mobile && npm run typecheck && npm test
 ```
 
-Covered: reminder schedule, offline start and done, notification buttons, duplicate taps, alarm repair, family completion. Android itself is replaced by a small fake here, so sound, reboot, battery saver and killed-app behaviour must be tested on a real phone.
+Covered: reminder schedule, offline start and done, notification buttons, duplicate taps, alarm repair, family completion, choice of voice, moving old alarms to the voice channels. Android itself is replaced by a small fake here, so sound, reboot, battery saver and killed-app behaviour must be tested on a real phone.

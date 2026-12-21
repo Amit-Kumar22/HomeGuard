@@ -9,7 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { findActivity } from './features/activities/store';
 import { syncActivities } from './features/activities/sync';
 import { navigationRef, RootNavigator } from './navigation/RootNavigator';
-import { prepareNotifications, syncAlarms } from './notifications/alarms';
+import { prepareNotifications, removeOldChannels, syncAlarms } from './notifications/alarms';
 import { registerDevice } from './notifications/device';
 import { handleAction, registerBackgroundTask } from './notifications/responses';
 import { queryClient } from './state/queryClient';
@@ -45,6 +45,7 @@ function useReminders() {
     prepareNotifications()
       .then(registerBackgroundTask)
       .then(syncAlarms)
+      .then(removeOldChannels)
       .catch((error: unknown) => console.warn('Notification setup failed', error));
 
     waiting.current = Notifications.getLastNotificationResponse();

@@ -44,3 +44,13 @@ stateDiagram-v2
 - Every action carries `occurredAt`. The server limits it to the range from the activity's start to now.
 - If the server already expired an activity, an action taken before the expiry still counts.
 - Repeating a start, snooze, extend, done or cancel changes nothing the second time.
+
+## Spoken reminders
+
+Each reminder plays a chime and a Hindi sentence, repeated for one minute, on the phone's alarm volume. `src/notifications/voices.ts` picks the voice from words in the title, such as milk, doodh or दूध. Other titles get a general sentence.
+
+- The sentences say "must have" or "please check", never that something is on or off. HomeGuard cannot know that.
+- `scripts/make-voices.sh` creates the files in `assets/sounds` with the macOS voice Lekha, which Apple licenses for personal use only. To use a family member's voice instead, replace a file with a recording of the same name.
+- Android fixes the sound when a channel is first created. After changing a file, also change that voice's `channelId`.
+- After an update, open the app once so that waiting reminders move to the new channels.
+- Family alerts still use the phone's normal notification tone.

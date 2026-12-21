@@ -8,6 +8,7 @@ import {
 } from '../features/activities/lifecycle';
 import type { LocalActivity, ServerActivity } from '../features/activities/types';
 import { diffReminders, planReminders } from '../notifications/planner';
+import { VOICES } from '../notifications/voices';
 
 const at = (time: string) => `2026-12-21T${time}:00.000Z`;
 const ms = (time: string) => Date.parse(at(time));
@@ -74,10 +75,10 @@ test('only future reminders of open activities started here are planned', () => 
 test('diff cancels stale alarms, adds missing ones and leaves correct and foreign ones alone', () => {
   const plan = planReminders([milk()], ms('10:18'));
   const { cancel, schedule } = diffReminders(plan, [
-    { id: 'hg:c1:1:4', at: ms('10:20') },
-    { id: 'hg:c1:1:5', at: ms('10:31') },
-    { id: 'hg:old:1:0', at: ms('10:40') },
-    { id: 'someone-else', at: null },
+    { id: 'hg:c1:1:4', at: ms('10:20'), channelId: VOICES.milk.channelId },
+    { id: 'hg:c1:1:5', at: ms('10:31'), channelId: VOICES.milk.channelId },
+    { id: 'hg:old:1:0', at: ms('10:40'), channelId: VOICES.milk.channelId },
+    { id: 'someone-else', at: null, channelId: VOICES.milk.channelId },
   ]);
   expect(cancel).toEqual(['hg:old:1:0']);
   expect(schedule.map((r) => r.id)).toEqual([5, 6, 7, 8, 9].map((n) => `hg:c1:1:${n}`));

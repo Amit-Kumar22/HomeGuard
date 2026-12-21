@@ -43,6 +43,8 @@ Mark a line only after trying it on a real phone. Start a 1-minute reminder each
 - [ ] Rings with the app in the background and the screen locked
 - [ ] Rings after swiping the app away
 - [ ] Rings after a restart, without opening the app
+- [ ] The Hindi voice repeats for up to a minute and stops on Done
+- [ ] Rings with the phone set to vibrate
 - [ ] Rings in flight mode
 - [ ] Rings with battery saver on
 - [ ] Done on the notification stops all later reminders, also after swiping the app away

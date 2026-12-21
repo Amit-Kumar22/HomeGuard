@@ -3,9 +3,9 @@ import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
 
 import { Button, Card, ErrorNote, Fill, Icon, Loading, Row, Screen, Section, Txt } from '../../components/ui';
-import { CHANNELS } from '../../notifications/alarms';
 import { registerDevice } from '../../notifications/device';
 import { useHealth, type HealthItem } from '../../notifications/health';
+import { VOICES } from '../../notifications/voices';
 
 const TEST_DELAY_SECONDS = 15;
 
@@ -25,7 +25,7 @@ export function HealthCheckScreen() {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: Date.now() + TEST_DELAY_SECONDS * 1000,
-        channelId: CHANNELS.urgent,
+        channelId: VOICES.milk.channelId,
         delivery: 'alarmClock',
       },
     });
@@ -52,7 +52,7 @@ export function HealthCheckScreen() {
       ))}
       <Section title="Try it">
         <Button title="Send a test reminder" kind="secondary" icon="notifications-outline" onPress={() => void test()} />
-        {testing && <Txt variant="small">{`It should ring in ${TEST_DELAY_SECONDS} seconds. Lock the phone now to test that too.`}</Txt>}
+        {testing && <Txt variant="small">{`It should ring in ${TEST_DELAY_SECONDS} seconds. You should hear the milk reminder voice for up to a minute. Not loud enough? Raise the alarm volume.`}</Txt>}
       </Section>
       <Card>
         <Txt variant="label">What HomeGuard cannot control</Txt>

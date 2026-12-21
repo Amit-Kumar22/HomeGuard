@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import type { ExpoConfig } from 'expo/config';
 
 import { version } from './package.json';
+import { VOICES } from './src/notifications/voices';
 
 const apiUrl = process.env.API_URL;
 if (!apiUrl) {
@@ -27,7 +28,7 @@ const config: ExpoConfig = {
   android: {
     // Permanent: changing it makes a different app that cannot update the installed one.
     package: 'com.amitkumar.homeguard',
-    versionCode: 1,
+    versionCode: 2,
     allowBackup: false,
     googleServicesFile,
     adaptiveIcon: {
@@ -53,7 +54,15 @@ const config: ExpoConfig = {
     'expo-sqlite',
     'expo-localization',
     '@react-native-community/datetimepicker',
-    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F766E', defaultChannel: 'family-alerts' }],
+    [
+      'expo-notifications',
+      {
+        icon: './assets/notification-icon.png',
+        color: '#0F766E',
+        defaultChannel: 'family-alerts',
+        sounds: Object.values(VOICES).map(({ sound }) => `./assets/sounds/${sound}`),
+      },
+    ],
     ['expo-build-properties', { android: { usesCleartextTraffic: allowsHttp } }],
   ],
   extra: { apiUrl },

@@ -5,7 +5,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import * as Notifications from 'expo-notifications';
 import { Linking } from 'react-native';
 
-import { CHANNELS } from './alarms';
+import { VOICES } from './voices';
 
 export interface HealthItem {
   key: string;
@@ -22,14 +22,13 @@ async function askForNotifications(): Promise<void> {
 
 /** Everything Android lets us check that could keep a reminder from ringing. */
 async function checkHealth(): Promise<HealthItem[]> {
-  const [permission, exact, optimized, urgent, normal] = await Promise.all([
+  const [permission, exact, optimized, ...channels] = await Promise.all([
     Notifications.getPermissionsAsync(),
     Notifications.getExactAlarmPermissionsAsync(),
     Battery.isBatteryOptimizationEnabledAsync(),
-    Notifications.getNotificationChannelAsync(CHANNELS.urgent),
-    Notifications.getNotificationChannelAsync(CHANNELS.normal),
+    ...Object.values(VOICES).map(({ channelId }) => Notifications.getNotificationChannelAsync(channelId)),
   ]);
-  const channelsOn = [urgent, normal].every(
+  const channelsOn = channels.every(
     (channel) => !channel || channel.importance >= Notifications.AndroidImportance.DEFAULT,
   );
   return [

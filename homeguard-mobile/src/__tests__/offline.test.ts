@@ -5,7 +5,7 @@ import { scheduleFrom } from '../features/activities/lifecycle';
 import { allActivities, clearActivities, findActivity, nextOperation } from '../features/activities/store';
 import { syncActivities } from '../features/activities/sync';
 import type { ServerActivity } from '../features/activities/types';
-import { CHANNELS } from '../notifications/alarms';
+import { voiceFor, VOICES } from '../notifications/voices';
 import { handleAction } from '../notifications/responses';
 import * as api from '../services/api';
 import { ApiFailure } from '../services/errors';
@@ -97,13 +97,13 @@ beforeEach(async () => {
   });
 });
 
-test('starting offline still sets ten exact alarms on the urgent channel', async () => {
+test('starting offline still sets ten exact alarms with the milk voice', async () => {
   server.online = false;
   const { clientId } = await startActivity(milk);
   await whenSynced();
   expect(alarms.size).toBe(10);
   expect(alarms.get(`hg:${clientId}:1:0`)?.trigger).toMatchObject({
-    channelId: CHANNELS.urgent,
+    channelId: VOICES.milk.channelId,
     delivery: 'alarmClock',
   });
   expect(nextOperation()?.operation.type).toBe('start');
@@ -192,4 +192,24 @@ test('alarms lost by the system are restored even without network', async () => 
   server.online = false;
   await expect(syncActivities(1)).rejects.toThrow('offline');
   expect(alarms.size).toBe(10);
+});
+
+test('alarms from an older version move to the voice channel', async () => {
+  await startActivity(milk);
+  await whenSynced();
+  for (const alarm of alarms.values()) {
+    delete (alarm.content as { data: { channelId?: string } }).data.channelId;
+    (alarm.trigger as { channelId: string }).channelId = 'urgent-reminders';
+  }
+  await syncActivities(1);
+  expect(alarms.size).toBe(10);
+  expect([...alarms.values()].every((a) => (a.trigger as { channelId: string }).channelId === VOICES.milk.channelId)).toBe(true);
+});
+
+test.each([
+  ['Milk on Gas', 'milk'], ['dudh garam', 'milk'], ['दूध गैस पर', 'milk'], ['Tea on Gas', 'tea'], ['Food on Gas', 'food'],
+  ['सब्ज़ी', 'food'], ['Geyser ON', 'geyser'], ['गीज़र', 'geyser'], ['Iron ON', 'iron'], ['Heater ON', 'heater'],
+  ['Washing Machine', 'washing'], ['kapde', 'washing'], ['Eggs on gas', 'gas'], ['Take medicine', 'other'], ['Steam room', 'other'],
+])('%s is spoken with the %s voice', (title, voice) => {
+  expect(voiceFor(title)).toBe(voice);
 });
