@@ -144,7 +144,7 @@ CREATE TABLE activities (
   priority VARCHAR(20) NOT NULL,
   status VARCHAR(20) NOT NULL,
   started_at DATETIME(6) NOT NULL,
-  next_reminder_at DATETIME(6) NULL,
+  first_reminder_at DATETIME(6) NOT NULL COMMENT 'Start of the current batch',
   snoozed_until DATETIME(6) NULL,
   escalate_at DATETIME(6) NULL,
   expires_at DATETIME(6) NOT NULL,

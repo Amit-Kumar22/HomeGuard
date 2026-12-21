@@ -38,3 +38,9 @@ stateDiagram-v2
 - **Escalation:** a 30-second job locks due rows, writes delivery rows in the same transaction, re-checks status just before sending, and retries with a limit.
 - **Offline limits:** a timer started offline cannot alert the family until it syncs, and the app will say so. A Done tapped offline may still trigger a family alert.
 - **No guarantees:** silent mode, Do Not Disturb and phone-maker battery savers can still block reminders. The health check screen shows what is wrong.
+
+## Late reports from offline phones
+
+- Every action carries `occurredAt`. The server limits it to the range from the activity's start to now.
+- If the server already expired an activity, an action taken before the expiry still counts.
+- Repeating a start, snooze, extend, done or cancel changes nothing the second time.

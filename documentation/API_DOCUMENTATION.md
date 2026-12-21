@@ -27,8 +27,8 @@ Common errors: 400 validation, 401 token, 403 role, 404 not found, 409 state con
   - `POST /households/{id}/leave` (added): the last OWNER must transfer ownership first
 - **Activities** (any household member)
   - `GET /activity-templates?householdId=` (added)
-  - `POST /activities/start`: clientId, householdId, templateId or title, intervalMin (1–1440), priority, startedAt, installationId → activity; repeating a clientId returns the original
-  - `GET /activities/active`, `GET /activities/history` (paged), `GET /activities/{id}`
+  - `POST /activities/start`: clientId, householdId, templateId or title, intervalMin (1–1440), priority, startedAt, installationId → activity with firstReminderAt, reminderOffsetsMin and scheduleVersion; repeating a clientId returns the original. Interval and priority default to the template
+  - `GET /activities/active?householdId=`, `GET /activities/history?householdId=&page=&size=`, `GET /activities/{id}`
   - `POST /activities/{id}/complete` and `/cancel`: occurredAt → activity
   - `POST /activities/{id}/snooze`: minutes (1–60), occurredAt → activity
   - `POST /activities/{id}/extend` (added): schedules one more batch
@@ -40,7 +40,7 @@ Common errors: 400 validation, 401 token, 403 role, 404 not found, 409 state con
   - `PUT /checklist-responses/{id}`: checked → response, completion percentage
   - `POST /checklist-sessions/{id}/complete` (added) → summary of done and missed items
 - **Vacation** (added): `POST /vacations` with dates, `GET /vacations/current`, `POST /vacations/{id}/confirm`, `POST /vacations/{id}/end`
-- **Notifications:** `GET` and `PUT /notification-preferences`, `POST /devices/register`, `POST /devices/unregister`
+- **Notifications:** `GET /notification-preferences?householdId=`, `PUT /notification-preferences`, `POST /devices/register`, `POST /devices/unregister`
 
 Example, `POST /api/v1/activities/start`:
 
@@ -50,7 +50,7 @@ Example, `POST /api/v1/activities/start`:
 ```
 ```json
 { "data": { "id": 42, "status": "ACTIVE", "title": "Milk on Gas",
-  "nextReminderAt": "2026-12-21T04:35:00Z", "scheduleVersion": 1 },
+  "firstReminderAt": "2026-12-21T04:35:00Z", "scheduleVersion": 1 },
   "timestamp": "2026-12-21T04:30:01Z" }
 ```
 

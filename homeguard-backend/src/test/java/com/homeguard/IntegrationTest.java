@@ -15,7 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(properties = { "homeguard.jwt.secret=test-only-secret-that-is-long-enough-123456",
-		"homeguard.registration.setup-code=test-setup-code", "homeguard.mail.from=noreply@example.com" })
+		"homeguard.registration.setup-code=test-setup-code", "homeguard.jobs.interval=1h", "homeguard.mail.from=noreply@example.com" })
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, MutableClock.Config.class })
 @MockitoBean(types = JavaMailSender.class)

@@ -17,6 +17,10 @@ public class HouseholdAccess {
 		this.members = members;
 	}
 
+	public boolean isMember(Long householdId, Long userId) {
+		return members.existsByHouseholdIdAndUserId(householdId, userId);
+	}
+
 	public HouseholdMember requireMember(Long householdId, Long userId) {
 		return members.findByHouseholdIdAndUserId(householdId, userId)
 			.orElseThrow(() -> ApiException.notFound("Household"));
