@@ -1,0 +1,14 @@
+# Local development database only.
+name: homeguard
+services:
+  mysql:
+    image: mysql:8.4
+    ports: ["127.0.0.1:3320:3306"]
+    environment:
+      MYSQL_DATABASE: homeguard
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes: ["homeguard-mysql:/var/lib/mysql"]
+volumes:
+  homeguard-mysql:

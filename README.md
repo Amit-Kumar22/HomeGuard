@@ -1,1 +1,23 @@
 # HomeGuard
+
+A private Android app that helps a family remember home-safety tasks.
+
+> HomeGuard only sends reminders. It cannot detect whether gas or an appliance is on. Always check physically and never leave cooking unattended.
+
+- `homeguard-backend/`: Spring Boot API ([setup](documentation/LOCAL_SETUP.md))
+- `homeguard-mobile/`: Expo Android app (not started)
+- `documentation/`: architecture, database, API, notifications, security, testing
+
+## Status
+
+- [x] Phase 1: architecture
+- [x] Phase 2: backend foundation
+- [ ] Phase 3: authentication
+- [ ] Phase 4: family management
+- [ ] Phase 5: activity engine
+- [ ] Phase 6: mobile foundation
+- [ ] Phase 7: notification engine
+- [ ] Phase 8: checklists
+- [ ] Phase 9: Firebase and escalation
+- [ ] Phase 10: deployment
+- [ ] Phase 11: APK release
