@@ -59,6 +59,11 @@ homeguard:
     issuer: homeguard
     access-token-ttl: 15m
     refresh-token-ttl: 30d
+  jobs:
+    interval: 30s
+  firebase:
+    # Path to the service-account key. Family alerts are off while this is empty.
+    credentials: ${FIREBASE_CREDENTIALS:}
   registration:
     # Lets the very first account register. Ignored once any account exists.
     setup-code: ${SETUP_CODE:}

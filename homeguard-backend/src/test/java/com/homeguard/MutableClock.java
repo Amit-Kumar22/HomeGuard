@@ -35,7 +35,7 @@ public class MutableClock extends Clock {
 
 	@Override
 	public Clock withZone(ZoneId zone) {
-		return this;
+		return Clock.fixed(instant(), zone);
 	}
 
 	@TestConfiguration(proxyBeanMethods = false)

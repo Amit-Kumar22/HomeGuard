@@ -1,0 +1,96 @@
+import NetInfo from '@react-native-community/netinfo';
+import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
+import * as Notifications from 'expo-notifications';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { findActivity } from './features/activities/store';
+import { syncActivities } from './features/activities/sync';
+import { navigationRef, RootNavigator } from './navigation/RootNavigator';
+import { prepareNotifications, syncAlarms } from './notifications/alarms';
+import { registerDevice } from './notifications/device';
+import { handleAction, registerBackgroundTask } from './notifications/responses';
+import { queryClient } from './state/queryClient';
+import { useSession } from './state/session';
+
+onlineManager.setEventListener((setOnline) =>
+  NetInfo.addEventListener((state) => setOnline(state.isConnected ?? true)),
+);
+
+/** Opens the reminder that was tapped, once the navigator can show it. */
+function openTapped(response: Notifications.NotificationResponse): boolean {
+  if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return true;
+  const { clientId } = response.notification.request.content.data ?? {};
+  if (typeof clientId !== 'string') return true;
+  const { status, householdId } = useSession.getState();
+  if (!navigationRef.isReady() || status !== 'signedIn' || householdId === null) return false;
+  // A family alert can arrive before this phone knows the activity. The next sync tries again.
+  if (!findActivity(clientId)) return false;
+  navigationRef.navigate('Activity', { clientId });
+  return true;
+}
+
+function useReminders() {
+  const { status, householdId, restore } = useSession();
+  const waiting = useRef<Notifications.NotificationResponse | null>(null);
+
+  const openWaiting = useCallback(() => {
+    if (waiting.current && openTapped(waiting.current)) waiting.current = null;
+  }, []);
+
+  useEffect(() => {
+    void restore();
+    prepareNotifications()
+      .then(registerBackgroundTask)
+      .then(syncAlarms)
+      .catch((error: unknown) => console.warn('Notification setup failed', error));
+
+    waiting.current = Notifications.getLastNotificationResponse();
+    if (waiting.current) void handleAction(waiting.current);
+    Notifications.clearLastNotificationResponse();
+
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      void handleAction(response);
+      waiting.current = response;
+      openWaiting();
+    });
+    return () => subscription.remove();
+  }, [openWaiting, restore]);
+
+  useEffect(() => {
+    if (status !== 'signedIn' || householdId === null) return;
+    const sync = () => void syncActivities(householdId).then(openWaiting, () => undefined);
+    // Before the first sync, so the server knows which phone started a timer.
+    void registerDevice().catch(() => undefined).then(sync);
+    const token = Notifications.addPushTokenListener(() => void registerDevice().catch(() => undefined));
+    const network = NetInfo.addEventListener((state) => state.isConnected && sync());
+    const appState = AppState.addEventListener('change', (state) => {
+      focusManager.setFocused(state === 'active');
+      if (state === 'active') sync();
+    });
+    // Family changes should appear while the app stays open.
+    const timer = setInterval(() => AppState.currentState === 'active' && sync(), 30_000);
+    return () => {
+      token.remove();
+      network();
+      appState.remove();
+      clearInterval(timer);
+    };
+  }, [status, householdId, openWaiting]);
+
+  return openWaiting;
+}
+
+export default function App() {
+  const openWaiting = useReminders();
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style="auto" />
+        <RootNavigator onReady={openWaiting} />
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}

@@ -15,5 +15,6 @@ credentials.json
 # Build output
 target/
 node_modules/
+dist/
 *.apk
 *.aab

@@ -11,14 +11,16 @@ import org.springframework.context.annotation.Import;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import com.homeguard.notifications.PushSender;
+
 /** Full application against a real MySQL container. All such tests share one context. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(properties = { "homeguard.jwt.secret=test-only-secret-that-is-long-enough-123456",
-		"homeguard.registration.setup-code=test-setup-code", "homeguard.mail.from=noreply@example.com" })
+		"homeguard.registration.setup-code=test-setup-code", "homeguard.jobs.interval=1h", "homeguard.mail.from=noreply@example.com" })
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, MutableClock.Config.class })
-@MockitoBean(types = JavaMailSender.class)
+@MockitoBean(types = { JavaMailSender.class, PushSender.class })
 public @interface IntegrationTest {
 
 }
