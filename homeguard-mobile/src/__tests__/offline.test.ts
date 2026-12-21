@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+
 import * as Notifications from 'expo-notifications';
 
 import { actOnActivity, startActivity, whenSynced } from '../features/activities/actions';
@@ -212,4 +214,9 @@ test.each([
   ['Washing Machine', 'washing'], ['kapde', 'washing'], ['Eggs on gas', 'gas'], ['Take medicine', 'other'], ['Steam room', 'other'],
 ])('%s is spoken with the %s voice', (title, voice) => {
   expect(voiceFor(title)).toBe(voice);
+});
+
+test('every voice has its sound file', () => {
+  const files = readdirSync('assets/sounds').sort();
+  expect(Object.values(VOICES).map((voice) => voice.sound).sort()).toEqual(files);
 });

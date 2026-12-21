@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 
 import type { ExpoConfig } from 'expo/config';
 
 import { version } from './package.json';
-import { VOICES } from './src/notifications/voices';
 
 const apiUrl = process.env.API_URL;
 if (!apiUrl) {
@@ -60,7 +59,9 @@ const config: ExpoConfig = {
         icon: './assets/notification-icon.png',
         color: '#0F766E',
         defaultChannel: 'family-alerts',
-        sounds: Object.values(VOICES).map(({ sound }) => `./assets/sounds/${sound}`),
+        sounds: readdirSync('./assets/sounds')
+          .filter((file) => file.endsWith('.mp3'))
+          .map((file) => `./assets/sounds/${file}`),
       },
     ],
     ['expo-build-properties', { android: { usesCleartextTraffic: allowsHttp } }],
