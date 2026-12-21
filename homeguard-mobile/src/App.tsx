@@ -10,6 +10,7 @@ import { findActivity } from './features/activities/store';
 import { syncActivities } from './features/activities/sync';
 import { navigationRef, RootNavigator } from './navigation/RootNavigator';
 import { prepareNotifications, syncAlarms } from './notifications/alarms';
+import { registerDevice } from './notifications/device';
 import { handleAction, registerBackgroundTask } from './notifications/responses';
 import { queryClient } from './state/queryClient';
 import { useSession } from './state/session';
@@ -22,9 +23,11 @@ onlineManager.setEventListener((setOnline) =>
 function openTapped(response: Notifications.NotificationResponse): boolean {
   if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return true;
   const { clientId } = response.notification.request.content.data ?? {};
-  if (typeof clientId !== 'string' || !findActivity(clientId)) return true;
+  if (typeof clientId !== 'string') return true;
   const { status, householdId } = useSession.getState();
   if (!navigationRef.isReady() || status !== 'signedIn' || householdId === null) return false;
+  // A family alert can arrive before this phone knows the activity. The next sync tries again.
+  if (!findActivity(clientId)) return false;
   navigationRef.navigate('Activity', { clientId });
   return true;
 }
@@ -58,8 +61,10 @@ function useReminders() {
 
   useEffect(() => {
     if (status !== 'signedIn' || householdId === null) return;
-    const sync = () => void syncActivities(householdId).catch(() => undefined);
-    sync();
+    const sync = () => void syncActivities(householdId).then(openWaiting, () => undefined);
+    // Before the first sync, so the server knows which phone started a timer.
+    void registerDevice().catch(() => undefined).then(sync);
+    const token = Notifications.addPushTokenListener(() => void registerDevice().catch(() => undefined));
     const network = NetInfo.addEventListener((state) => state.isConnected && sync());
     const appState = AppState.addEventListener('change', (state) => {
       focusManager.setFocused(state === 'active');
@@ -68,11 +73,12 @@ function useReminders() {
     // Family changes should appear while the app stays open.
     const timer = setInterval(() => AppState.currentState === 'active' && sync(), 30_000);
     return () => {
+      token.remove();
       network();
       appState.remove();
       clearInterval(timer);
     };
-  }, [status, householdId]);
+  }, [status, householdId, openWaiting]);
 
   return openWaiting;
 }

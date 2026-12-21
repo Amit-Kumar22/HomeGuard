@@ -1,9 +1,13 @@
+import { existsSync } from 'node:fs';
+
 import type { ExpoConfig } from 'expo/config';
 
 const apiUrl = process.env.API_URL;
 if (!apiUrl) {
   throw new Error('Set API_URL, for example in .env.local (see .env.example)');
 }
+// Needed for family alerts. Kept out of Git, see documentation/LOCAL_SETUP.md.
+const googleServicesFile = existsSync('./google-services.json') ? './google-services.json' : undefined;
 const allowsHttp = apiUrl.startsWith('http://');
 if (allowsHttp && process.env.EAS_BUILD_PROFILE === 'production') {
   throw new Error('Production builds need an https API_URL');
@@ -23,6 +27,7 @@ const config: ExpoConfig = {
     package: 'com.amitkumar.homeguard',
     versionCode: 1,
     allowBackup: false,
+    googleServicesFile,
     adaptiveIcon: {
       backgroundColor: '#0F766E',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -33,6 +38,12 @@ const config: ExpoConfig = {
       'android.permission.USE_EXACT_ALARM',
       'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.VIBRATE',
+    ],
+    // Added by libraries, but HomeGuard uses none of them.
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
     ],
   },
   plugins: [

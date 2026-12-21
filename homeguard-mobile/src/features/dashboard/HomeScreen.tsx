@@ -11,12 +11,34 @@ import { space } from '../../theme/theme';
 import { ActivityCard } from '../activities/ActivityCard';
 import { useOpenActivities, useTemplates } from '../activities/hooks';
 import { syncActivities } from '../activities/sync';
+import { useChecklists, useStartSession, useVacation, type Checklist } from '../checklists/api';
+import { CHECKLIST_ICON } from '../checklists/ChecklistsScreen';
 import { HistoryRow, useRecentHistory } from '../history/HistoryScreen';
 import { useHousehold, useMembers } from '../household/api';
 
 function greeting(hour: number): string {
   if (hour >= 4 && hour < 12) return 'Good morning';
   return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+function ChecklistTile({ checklist, householdId }: { checklist: Checklist; householdId: number }) {
+  const navigation = useNavigation();
+  const start = useStartSession(householdId);
+  const open = () => {
+    if (checklist.openSessionId) navigation.navigate('ChecklistSession', { sessionId: checklist.openSessionId });
+    else if (!start.isPending) {
+      start.mutate(checklist.id, { onSuccess: (s) => navigation.navigate('ChecklistSession', { sessionId: s.id }) });
+    }
+  };
+  return (
+    <Card label={checklist.title} style={{ flexGrow: 1, flexBasis: '45%' }} onPress={open}>
+      <Icon name={CHECKLIST_ICON[checklist.type]} />
+      <Txt variant="label">{checklist.title}</Txt>
+      <Txt variant="small" color={start.isError ? 'danger' : 'muted'}>
+        {start.isError ? 'Could not start. Try again.' : checklist.openSessionId ? 'Continue' : 'Start'}
+      </Txt>
+    </Card>
+  );
 }
 
 export function HomeScreen() {
@@ -29,12 +51,14 @@ export function HomeScreen() {
   const open = useOpenActivities(now);
   const templates = useTemplates(id);
   const recent = useRecentHistory(id);
+  const checklists = useChecklists(id);
+  const vacation = useVacation(id);
   const health = useHealth();
   const [pulling, setPulling] = useState(false);
   const sync = useMutation({ networkMode: 'always', mutationFn: () => syncActivities(id) });
   const refresh = async () => {
     setPulling(true);
-    await Promise.allSettled([sync.mutateAsync(), recent.refetch(), members.refetch()]);
+    await Promise.allSettled([sync.mutateAsync(), recent.refetch(), members.refetch(), checklists.refetch(), vacation.refetch()]);
     setPulling(false);
   };
   const mine = open.filter((a) => a.startedBy.id === user?.id);
@@ -87,6 +111,22 @@ export function HomeScreen() {
           ))}
         </View>
         <SafetyNote compact />
+      </Section>
+
+      <Section title="Safety checks">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+          {checklists.data
+            ?.filter((c) => c.type === 'NIGHT' || c.type === 'LEAVING')
+            .map((c) => <ChecklistTile key={c.id} checklist={c} householdId={id} />)}
+          <Card label="Vacation mode" style={{ flexGrow: 1, flexBasis: '45%' }} onPress={() => navigation.navigate('Vacation')}>
+            <Icon name="airplane-outline" />
+            <Txt variant="label">Vacation mode</Txt>
+            <Txt variant="small" color="muted">
+              {vacation.data ? (vacation.data.status === 'PREPARING' ? 'Getting ready' : 'On') : 'Off'}
+            </Txt>
+          </Card>
+        </View>
+        {checklists.isError && <ErrorNote message={checklists.error.message} onRetry={() => void checklists.refetch()} />}
       </Section>
 
       <Section title="Family activity">

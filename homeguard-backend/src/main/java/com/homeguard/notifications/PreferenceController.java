@@ -20,7 +20,7 @@ import jakarta.validation.constraints.NotNull;
 class PreferenceController {
 
 	record UpdateRequest(@NotNull Long householdId, @NotNull Boolean receiveEscalations,
-			@NotNull Boolean escalateMyActivities, @NotNull @Min(1) @Max(120) Integer delayMin) {
+			@NotNull Boolean escalateMyActivities, @NotNull @Min(1) @Max(60) Integer delayMin) {
 	}
 
 	private final PreferenceService preferences;

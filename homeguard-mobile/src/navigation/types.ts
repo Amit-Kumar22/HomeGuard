@@ -17,6 +17,10 @@ export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
   StartActivity: { templateId?: number } | undefined;
   Activity: { clientId: string };
+  ChecklistSession: { sessionId: number };
+  ChecklistItems: { checklistId: number };
+  NewChecklist: undefined;
+  Vacation: undefined;
   Invite: undefined;
   AlertPreferences: undefined;
   HealthCheck: undefined;

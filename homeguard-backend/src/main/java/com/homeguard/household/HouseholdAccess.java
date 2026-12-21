@@ -13,8 +13,17 @@ public class HouseholdAccess {
 
 	private final HouseholdMemberRepository members;
 
-	HouseholdAccess(HouseholdMemberRepository members) {
+	private final HouseholdRepository households;
+
+	HouseholdAccess(HouseholdMemberRepository members, HouseholdRepository households) {
 		this.members = members;
+		this.households = households;
+	}
+
+	/** For operations that must not run twice at once in the same household. */
+	public void lockHousehold(Long householdId, Long userId) {
+		requireMember(householdId, userId);
+		households.findLocked(householdId);
 	}
 
 	public boolean isMember(Long householdId, Long userId) {

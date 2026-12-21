@@ -33,4 +33,7 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
 			or (a.status = SNOOZED and a.snoozedUntil <= :now)""")
 	List<Long> findDueForSweep(Instant now);
 
+	@Query("select a.id from Activity a where a.status in (ACTIVE, SNOOZED) and a.escalateAt <= :now")
+	List<Long> findDueForEscalation(Instant now);
+
 }

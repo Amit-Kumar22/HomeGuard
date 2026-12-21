@@ -7,6 +7,10 @@ import { Loading, Screen, type IconName } from '../components/ui';
 import { ActivityScreen } from '../features/activities/ActivityScreen';
 import { StartActivityScreen } from '../features/activities/StartActivityScreen';
 import { LoginScreen, RegisterScreen, ResetPasswordScreen, WelcomeScreen } from '../features/auth/AuthScreens';
+import { ChecklistsScreen } from '../features/checklists/ChecklistsScreen';
+import { ChecklistItemsScreen, NewChecklistScreen } from '../features/checklists/EditScreens';
+import { SessionScreen } from '../features/checklists/SessionScreen';
+import { VacationScreen } from '../features/checklists/VacationScreen';
 import { HomeScreen } from '../features/dashboard/HomeScreen';
 import { HistoryScreen } from '../features/history/HistoryScreen';
 import { FamilyScreen } from '../features/household/FamilyScreen';
@@ -42,6 +46,7 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+      <Tab.Screen name="Checklists" component={ChecklistsScreen} />
       <Tab.Screen name="Family" component={FamilyScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
@@ -75,6 +80,10 @@ export function RootNavigator({ onReady }: { onReady: () => void }) {
             <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
             <Stack.Screen name="StartActivity" component={StartActivityScreen} options={{ title: 'New reminder' }} />
             <Stack.Screen name="Activity" component={ActivityScreen} options={{ title: 'Reminder' }} />
+            <Stack.Screen name="ChecklistSession" component={SessionScreen} options={{ title: 'Checklist' }} />
+            <Stack.Screen name="ChecklistItems" component={ChecklistItemsScreen} options={{ title: 'Edit items' }} />
+            <Stack.Screen name="NewChecklist" component={NewChecklistScreen} options={{ title: 'New checklist' }} />
+            <Stack.Screen name="Vacation" component={VacationScreen} options={{ title: 'Vacation mode' }} />
             <Stack.Screen name="Invite" component={InviteScreen} options={{ title: 'Invite' }} />
             <Stack.Screen name="AlertPreferences" component={AlertPreferencesScreen} options={{ title: 'Family alerts' }} />
             <Stack.Screen name="HealthCheck" component={HealthCheckScreen} options={{ title: 'Reminder check' }} />

@@ -114,7 +114,7 @@ CREATE TABLE notification_preferences (
   -- Preferences belong to a membership and disappear with it.
   CONSTRAINT fk_notification_preferences_member FOREIGN KEY (household_id, user_id)
     REFERENCES household_members (household_id, user_id) ON DELETE CASCADE,
-  CONSTRAINT ck_notification_preferences_delay CHECK (delay_min BETWEEN 1 AND 120)
+  CONSTRAINT ck_notification_preferences_delay CHECK (delay_min BETWEEN 1 AND 60)
 );
 
 CREATE TABLE activity_templates (
