@@ -58,11 +58,16 @@ export async function removeOldChannels(): Promise<void> {
 
 let queue: Promise<void> = Promise.resolve();
 
-/** Makes Android's alarms match the saved activities. Runs one at a time to avoid duplicates. */
-export function syncAlarms(): Promise<void> {
-  const run = queue.then(applyPlan);
+/** Every change to Android's alarms goes through here, one at a time, to avoid duplicates. */
+export function runAlarmJob(job: () => Promise<void>): Promise<void> {
+  const run = queue.then(job);
   queue = run.catch(() => undefined);
   return run;
+}
+
+/** Makes Android's alarms match the saved activities. */
+export function syncAlarms(): Promise<void> {
+  return runAlarmJob(applyPlan);
 }
 
 async function applyPlan(): Promise<void> {

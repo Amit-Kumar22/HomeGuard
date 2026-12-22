@@ -55,3 +55,6 @@ Mark a line only after trying it on a real phone. Start a 1-minute reminder each
 - [ ] A second phone gets a family alert when nobody confirms
 - [ ] Done on the second phone stops the first one
 - [ ] The password reset email arrives
+- [ ] A daily checklist alarm set 2 minutes ahead rings with the night or leaving home voice
+- [ ] Tapping the checklist alarm opens the checklist, and Finish stops the later rings that day
+- [ ] The checklist alarm rings again the next day, without opening the app

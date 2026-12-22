@@ -54,3 +54,16 @@ Each reminder plays a chime and a Hindi sentence, repeated for one minute, on th
 - Android fixes the sound when a channel is first created. After changing a file, also change that voice's `channelId`.
 - After an update, open the app once so that waiting reminders move to the new channels.
 - Family alerts still use the phone's normal notification tone.
+
+## Daily checklist alarms
+
+Any checklist except vacation can have a daily alarm, set from its card on the Checklists tab. Code: `src/notifications/checklistAlarms.ts`.
+
+- The time is stored on the phone only (SQLite `settings`), so each family member chooses their own. The server is not changed.
+- At the chosen time it rings 10 times over 75 minutes (0, 2, 5, 10, 15, 20, 30, 45, 60 and 75 minutes), with the night, leaving home or general checklist voice.
+- Tapping the alarm continues the unfinished session, or starts one.
+- Finishing the checklist stops the rest of that day, also if it is finished up to 2 hours before the time. Someone else finishing it counts once this phone opens the app, which then asks the server for finished sessions. A phone with the app closed keeps ringing until then.
+- Alarms are planned 7 days ahead and topped up whenever the app opens or returns to the front. A phone left unopened for 7 days stops ringing.
+- A time already passed when the alarm is set starts the next day.
+- Ids start with `hgc:`, so activity reminders (`hg:`) and checklist alarms never cancel each other.
+- About 70 alarms per checklist alarm. Android allows about 500 per app, so a few checklist alarms plus activity reminders fit.

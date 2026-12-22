@@ -36,6 +36,7 @@ Mobile:
 - **Setup:** Create or join household, Notification permission and battery guide
 - **Tabs:** Home, Checklists, Family, History, Settings
 - **Home:** greeting, household, active reminders, quick start, checklist cards, vacation, recent and family activity
+- **Checklists tab:** each checklist card can set a daily alarm on this phone that rings until the checklist is finished
 - **Pushed screens:** Start activity, Activity detail (large Done / Snooze / Cancel), Checklist session, Session summary, Vacation plan, Invite, Member detail, Alert preferences, Reminder health check
 - Every data screen has loading, empty, error and offline states, in light and dark themes.
 - The physical-check notice appears on first run, the start screen and activity detail.

@@ -12,12 +12,16 @@ export const VOICES = {
   washing: { channelId: 'voice-washing-1', name: 'Washing machine', sound: 'voice_washing.mp3' },
   gas: { channelId: 'voice-gas-1', name: 'Gas', sound: 'voice_gas.mp3' },
   other: { channelId: 'voice-other-1', name: 'Other reminders', sound: 'voice_reminder.mp3' },
+  // Daily checklist alarms. Never picked from an activity title.
+  night: { channelId: 'voice-night-1', name: 'Night checklist', sound: 'voice_night.mp3' },
+  leaving: { channelId: 'voice-leaving-1', name: 'Leaving home checklist', sound: 'voice_leaving.mp3' },
+  checklist: { channelId: 'voice-checklist-1', name: 'Other checklists', sound: 'voice_checklist.mp3' },
 } as const;
 
 export type Voice = keyof typeof VOICES;
 
 // The first match wins, so "Milk on Gas" is milk and only an unnamed dish falls through to gas.
-const WORDS: [Voice, RegExp][] = [
+const WORDS: [Exclude<Voice, 'night' | 'leaving' | 'checklist'>, RegExp][] = [
   ['milk', /\bmilk\b|\bd(oo|u)dh\b|दूध/i],
   ['tea', /\btea\b|\bcha(i|y|ye)\b|चाय/i],
   ['geyser', /\bge[ey]?[sz]er\b|गीज़र|गीजर/i],

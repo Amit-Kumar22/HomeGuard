@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   android: {
     // Permanent: changing it makes a different app that cannot update the installed one.
     package: 'com.amitkumar.homeguard',
-    versionCode: 3,
+    versionCode: 4,
     allowBackup: false,
     googleServicesFile,
     adaptiveIcon: {

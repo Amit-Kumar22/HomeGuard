@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { readSetting, writeSetting } from '../db/database';
 import { clearActivities } from '../features/activities/store';
 import { cancelAllAlarms } from '../notifications/alarms';
+import { forgetChecklistAlarms } from '../notifications/checklistAlarms';
 import { publicRequest, request, setSessionExpiredHandler } from '../services/api';
 import { installationId } from '../services/installation';
 import { clearSession, loadSession, saveSession, type Session, type User } from '../services/session';
@@ -77,6 +78,7 @@ async function forgetLocalData(): Promise<void> {
   clearActivities();
   writeSetting('householdId', null);
   writeSetting('templates', null);
+  forgetChecklistAlarms();
   queryClient.clear();
   await cancelAllAlarms();
 }

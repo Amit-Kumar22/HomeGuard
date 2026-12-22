@@ -14,6 +14,13 @@ export interface PlannedReminder {
 
 const ID_PREFIX = 'hg:';
 
+/** Anything that becomes one scheduled alarm. */
+export interface PlannedAlarm {
+  id: string;
+  at: number;
+  channelId: string;
+}
+
 /** The finite list of alarms that should exist for this phone right now. */
 export function planReminders(activities: LocalActivity[], now: number): PlannedReminder[] {
   return activities
@@ -43,9 +50,12 @@ export interface ScheduledAlarm {
   channelId: unknown;
 }
 
-/** Compares what should ring with what Android has, so nothing is duplicated or left behind. */
-export function diffReminders(planned: PlannedReminder[], scheduled: ScheduledAlarm[]) {
-  const ours = scheduled.filter((alarm) => alarm.id.startsWith(ID_PREFIX));
+/**
+ * Compares what should ring with what Android has, so nothing is duplicated or left behind.
+ * Only alarms whose id starts with the prefix are touched.
+ */
+export function diffReminders<T extends PlannedAlarm>(planned: T[], scheduled: ScheduledAlarm[], prefix = ID_PREFIX) {
+  const ours = scheduled.filter((alarm) => alarm.id.startsWith(prefix));
   const wanted = new Map(planned.map((reminder) => [reminder.id, reminder]));
   const correct = new Set(
     ours

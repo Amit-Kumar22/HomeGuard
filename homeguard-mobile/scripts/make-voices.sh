@@ -1,7 +1,9 @@
 #!/bin/bash
 # Creates the spoken reminder sounds in assets/sounds. Needs macOS with the Hindi voice "Lekha", and ffmpeg.
 # The words never say that something is on or off, because HomeGuard cannot know that.
+# Pass sound names (for example voice_night) to make only those and leave the others unchanged.
 set -euo pipefail
+only=" $* "
 cd "$(dirname "$0")/.."
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -11,6 +13,7 @@ mkdir -p assets/sounds
 ffmpeg -v error -y -f lavfi -i "aevalsrc='0.5*sin(2*PI*t*if(lt(mod(t,0.5),0.25),880,1175))*exp(-5*mod(t,0.25))':d=1:s=44100" "$work/chime.wav"
 
 make_voice() {
+  if [ -n "${only// /}" ] && [[ "$only" != *" $1 "* ]]; then return; fi
   say -v Lekha -r 150 -o "$work/$1.aiff" "$2"
   ffmpeg -v error -y -i "$work/chime.wav" -i "$work/$1.aiff" -filter_complex \
     "[1]aresample=44100,silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-12:TP=-1,aresample=44100[v];[0][v]concat=n=2:v=0:a=1,apad=pad_dur=0.8" \
@@ -28,3 +31,6 @@ make_voice voice_heater "कृपया हीटर चेक कीजिए�
 make_voice voice_washing "कपड़े धुल गए होंगे। कृपया वॉशिंग मशीन चेक कीजिए।"
 make_voice voice_gas "कृपया गैस चेक कीजिए। कहीं चालू तो नहीं रह गई?"
 make_voice voice_reminder "रिमाइंडर का समय हो गया। कृपया जाकर चेक कीजिए।"
+make_voice voice_night "रात की चेकलिस्ट का समय हो गया। कृपया हर चीज़ खुद जाकर चेक कीजिए और ऐप में टिक कीजिए।"
+make_voice voice_leaving "घर से निकलने से पहले कृपया चेकलिस्ट पूरी कीजिए। हर चीज़ खुद जाकर चेक कीजिए।"
+make_voice voice_checklist "चेकलिस्ट का समय हो गया। कृपया ऐप खोलकर हर चीज़ चेक कीजिए।"

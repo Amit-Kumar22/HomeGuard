@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { noteChecklistFinished, syncChecklistAlarms } from '../../notifications/checklistAlarms';
 import { request } from '../../services/api';
+import { queryClient } from '../../state/queryClient';
 import type { Page } from '../history/HistoryScreen';
 
 export type ChecklistType = 'NIGHT' | 'LEAVING' | 'VACATION' | 'CUSTOM';
@@ -116,6 +118,9 @@ export function useFinishSession(sessionId: number) {
     onSuccess: (session) => {
       queries.setQueryData(['checklist-session', sessionId], session);
       refresh();
+      // Silences today's daily alarm for this checklist.
+      noteChecklistFinished(session.checklistId, session.completedAt ? Date.parse(session.completedAt) : Date.now());
+      void syncChecklistAlarms();
     },
   });
 }
@@ -126,4 +131,19 @@ export function useChecklistChange() {
     mutationFn: (config: { method: string; url: string; data?: object }) => request(config),
     onSuccess: refresh,
   });
+}
+
+/** For a tapped checklist alarm: continues the unfinished session, or starts one. Returns its id. */
+export async function openChecklist(householdId: number, checklistId: number): Promise<number> {
+  const checklists = await request<Checklist[]>({ url: '/checklists', params: { householdId } });
+  const checklist = checklists.find((c) => c.id === checklistId);
+  if (!checklist) throw new Error('This checklist no longer exists.');
+  if (checklist.openSessionId) return checklist.openSessionId;
+  const session = await request<ChecklistSession>({
+    method: 'POST',
+    url: `/checklists/${checklistId}/sessions`,
+    data: { householdId },
+  });
+  for (const key of ['checklists', 'checklist-history']) void queryClient.invalidateQueries({ queryKey: [key] });
+  return session.id;
 }

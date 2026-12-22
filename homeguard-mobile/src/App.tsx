@@ -7,9 +7,11 @@ import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { findActivity } from './features/activities/store';
+import { openChecklist } from './features/checklists/api';
 import { syncActivities } from './features/activities/sync';
 import { navigationRef, RootNavigator } from './navigation/RootNavigator';
 import { prepareNotifications, removeOldChannels, syncAlarms } from './notifications/alarms';
+import { refreshChecklistAlarms, syncChecklistAlarms } from './notifications/checklistAlarms';
 import { registerDevice, watchPushToken } from './notifications/device';
 import { askForNotifications } from './notifications/permission';
 import { handleAction, registerBackgroundTask } from './notifications/responses';
@@ -23,10 +25,18 @@ onlineManager.setEventListener((setOnline) =>
 /** Opens the reminder that was tapped, once the navigator can show it. */
 function openTapped(response: Notifications.NotificationResponse): boolean {
   if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return true;
-  const { clientId } = response.notification.request.content.data ?? {};
-  if (typeof clientId !== 'string') return true;
+  const { clientId, checklistId } = response.notification.request.content.data ?? {};
+  if (typeof clientId !== 'string' && typeof checklistId !== 'number') return true;
   const { status, householdId } = useSession.getState();
   if (!navigationRef.isReady() || status !== 'signedIn' || householdId === null) return false;
+  if (typeof checklistId === 'number') {
+    openChecklist(householdId, checklistId).then(
+      (sessionId) => navigationRef.navigate('ChecklistSession', { sessionId }),
+      () => navigationRef.navigate('Tabs', { screen: 'Checklists' }),
+    );
+    return true;
+  }
+  if (typeof clientId !== 'string') return true;
   // A family alert can arrive before this phone knows the activity. The next sync tries again.
   if (!findActivity(clientId)) return false;
   navigationRef.navigate('Activity', { clientId });
@@ -46,6 +56,7 @@ function useReminders() {
     prepareNotifications()
       .then(registerBackgroundTask)
       .then(syncAlarms)
+      .then(syncChecklistAlarms)
       .then(removeOldChannels)
       .catch((error: unknown) => console.warn('Notification setup failed', error));
 
@@ -64,17 +75,25 @@ function useReminders() {
   useEffect(() => {
     if (status !== 'signedIn' || householdId === null) return;
     const sync = () => void syncActivities(householdId).then(openWaiting, () => undefined);
+    // Not on the 30-second timer: once when the app opens or comes back is enough.
+    const checklists = () => void refreshChecklistAlarms(householdId).catch(() => undefined);
     // Asked right away, because a reminder set without permission stays silent.
     void askForNotifications()
       // Before the first sync, so the server knows which phone started a timer.
       .then(registerDevice)
       .catch(() => undefined)
-      .then(sync);
+      .then(() => {
+        sync();
+        checklists();
+      });
     const token = watchPushToken();
     const network = NetInfo.addEventListener((state) => state.isConnected && sync());
     const appState = AppState.addEventListener('change', (state) => {
       focusManager.setFocused(state === 'active');
-      if (state === 'active') sync();
+      if (state === 'active') {
+        sync();
+        checklists();
+      }
     });
     // Family changes should appear while the app stays open.
     const timer = setInterval(() => AppState.currentState === 'active' && sync(), 30_000);
